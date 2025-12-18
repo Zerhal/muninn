@@ -1,0 +1,67 @@
+[project]
+name = "muninn"
+version = "1.0.0"
+description = "Muninn - Local Audio Transcription Service"
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+license = { text = "MIT" }
+authors = [
+    { name = "Jessy", email = "jessy@example.com" }
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+    "faster-whisper>=1.0.0",
+    "gradio>=4.0.0",
+]
+
+[project.optional-dependencies]
+cuda118 = [
+    "torch>=2.0.0",
+    "torchaudio>=2.0.0",
+]
+cuda121 = [
+    "torch>=2.0.0",
+    "torchaudio>=2.0.0",
+]
+dev = [
+    "ruff>=0.1.0",
+    "pytest>=7.0.0",
+    "mypy>=1.0.0",
+    "types-requests",
+]
+
+[project.scripts]
+muninn = "muninn.app:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/muninn"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+ignore = []
+
+[tool.uv]
+[[tool.uv.index]]
+name = "pytorch-cu118"
+url = "https://download.pytorch.org/whl/cu118"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu121"
+url = "https://download.pytorch.org/whl/cu121"
+explicit = true

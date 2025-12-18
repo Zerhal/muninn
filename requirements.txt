@@ -1,0 +1,11 @@
+# 🎙️ Transcripteur Audio Local - Dépendances
+
+# Core
+faster-whisper>=1.0.0
+gradio>=4.0.0
+streamlit>=1.30.0
+
+# Pour GPU NVIDIA (optionnel)
+# torch>=2.0.0
+# nvidia-cublas-cu12
+# nvidia-cudnn-cu12

@@ -1,0 +1,15 @@
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+models/
+.git/
+.github/
+tests/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
