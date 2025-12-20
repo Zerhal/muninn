@@ -1,6 +1,7 @@
 """
 User Interface for Muninn.
 """
+
 import gradio as gr
 
 from .core import MuninnEngine
@@ -8,13 +9,9 @@ from .core import MuninnEngine
 
 def create_interface(engine: MuninnEngine) -> gr.Blocks:
     """Creates the Gradio interface for Muninn."""
-    
-    def transcribe_wrapper(
-        audio, model, lang, task, timestamps, device, compute
-    ):
-        return engine.transcribe(
-            audio, model, lang, task, timestamps, device, compute
-        )
+
+    def transcribe_wrapper(audio, model, lang, task, timestamps, device, compute):
+        return engine.transcribe(audio, model, lang, task, timestamps, device, compute)
 
     with gr.Blocks(title="Muninn - Audio Transcription") as app:
         gr.Markdown("""
@@ -26,19 +23,19 @@ def create_interface(engine: MuninnEngine) -> gr.Blocks:
         
         ✅ 100% Local (No API) | ✅ Private | ✅ 99+ Languages
         """)
-        
+
         with gr.Row():
             with gr.Column(scale=1):
                 gr.Markdown("### 📤 Audio Input")
-                
+
                 audio_input = gr.Audio(
                     label="Upload Audio File",
                     type="filepath",
-                    sources=["upload", "microphone"]
+                    sources=["upload", "microphone"],
                 )
-                
+
                 gr.Markdown("### ⚙️ Configuration")
-                
+
                 model_dropdown = gr.Dropdown(
                     choices=[
                         ("🐇 Tiny (Fast, less accurate)", "tiny"),
@@ -50,9 +47,9 @@ def create_interface(engine: MuninnEngine) -> gr.Blocks:
                     ],
                     value="base",
                     label="Whisper Model",
-                    info="Larger models are more accurate but slower."
+                    info="Larger models are more accurate but slower.",
                 )
-                
+
                 language_dropdown = gr.Dropdown(
                     choices=[
                         ("🌐 Auto Detection", "auto"),
@@ -70,63 +67,54 @@ def create_interface(engine: MuninnEngine) -> gr.Blocks:
                         ("🇸🇦 Arabic", "ar"),
                     ],
                     value="auto",
-                    label="Audio Language"
+                    label="Audio Language",
                 )
-                
+
                 task_radio = gr.Radio(
                     choices=[
                         ("📝 Transcribe", "transcribe"),
-                        ("🌍 Translate to English", "translate")
+                        ("🌍 Translate to English", "translate"),
                     ],
                     value="transcribe",
-                    label="Task"
+                    label="Task",
                 )
-                
+
                 timestamps_checkbox = gr.Checkbox(
-                    label="📍 Show Timestamps",
-                    value=False
+                    label="📍 Show Timestamps", value=False
                 )
-                
+
                 with gr.Accordion("⚡ Advanced Options", open=False):
                     device_radio = gr.Radio(
                         choices=["cpu", "cuda"],
                         value="cpu",
                         label="Device",
-                        info="Use 'cuda' if you have a compatible NVIDIA GPU."
+                        info="Use 'cuda' if you have a compatible NVIDIA GPU.",
                     )
-                    
+
                     compute_dropdown = gr.Dropdown(
                         choices=["int8", "float16", "float32"],
                         value="int8",
                         label="Compute Type",
-                        info="int8 = faster, float32 = more precise"
+                        info="int8 = faster, float32 = more precise",
                     )
-                
+
                 transcribe_btn = gr.Button(
-                    "🦅 Transcribe",
-                    variant="primary",
-                    size="lg"
+                    "🦅 Transcribe", variant="primary", size="lg"
                 )
-            
+
             with gr.Column(scale=1):
                 gr.Markdown("### 📄 Result")
-                
-                status_text = gr.Textbox(
-                    label="Status",
-                    interactive=False,
-                    max_lines=1
-                )
-                
+
+                status_text = gr.Textbox(label="Status", interactive=False, max_lines=1)
+
                 transcription_output = gr.Textbox(
                     label="Transcription (Select and Copy with Ctrl+C)",
                     lines=15,
-                    max_lines=30
+                    max_lines=30,
                 )
-                
-                info_output = gr.Markdown(
-                    label="Information"
-                )
-        
+
+                info_output = gr.Markdown(label="Information")
+
         # Events
         transcribe_btn.click(
             fn=transcribe_wrapper,
@@ -137,11 +125,11 @@ def create_interface(engine: MuninnEngine) -> gr.Blocks:
                 task_radio,
                 timestamps_checkbox,
                 device_radio,
-                compute_dropdown
+                compute_dropdown,
             ],
-            outputs=[transcription_output, info_output, status_text]
+            outputs=[transcription_output, info_output, status_text],
         )
-        
+
         # Footer
         gr.Markdown("""
         ---
@@ -159,5 +147,5 @@ def create_interface(engine: MuninnEngine) -> gr.Blocks:
         ---
         🔒 **Privacy**: Everything runs locally. No data leaves your machine.
         """)
-    
+
     return app
