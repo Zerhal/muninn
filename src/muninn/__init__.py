@@ -1,6 +1,7 @@
 """
 Muninn - Local Audio Transcription
 """
+
 from .core import MuninnEngine
 from .ui import create_interface
 
