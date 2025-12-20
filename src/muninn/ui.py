@@ -148,4 +148,4 @@ def create_interface(engine: MuninnEngine) -> gr.Blocks:
         🔒 **Privacy**: Everything runs locally. No data leaves your machine.
         """)
 
-    return app
+    return app  # type: ignore[no-any-return]

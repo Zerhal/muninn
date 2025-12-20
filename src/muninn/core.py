@@ -14,7 +14,7 @@ class MuninnEngine:
     Core engine for Muninn using Faster-Whisper.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._model: Optional[WhisperModel] = None
         self._model_name: Optional[str] = None
 
