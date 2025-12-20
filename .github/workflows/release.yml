@@ -32,7 +32,7 @@ jobs:
       - name: Create Release PR
         if: steps.release.outputs.pr
         run: |
-          echo "Release PR created: ${{ steps.release.outputs.pr }}"
+          echo "Release PR created successfully"
           echo "PR number: ${{ steps.release.outputs.pr_number }}"
 
       - name: Publish Release
