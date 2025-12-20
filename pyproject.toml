@@ -1,6 +1,6 @@
 [project]
 name = "muninn"
-version = "1.0.0"
+version = "1.1.0"
 description = "Muninn - Local Audio Transcription Service"
 readme = "README.md"
 requires-python = ">=3.10,<3.13"
