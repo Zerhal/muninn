@@ -24,22 +24,7 @@ jobs:
 
       - name: Run release-please
         id: release
-        uses: google-github-actions/release-please-action@v4
-        with:
-          release-type: python
-          package-name: muninn
-          changelog-types: |
-            [
-              {"type": "feat", "section": "✨ Features", "hidden": false},
-              {"type": "fix", "section": "🐛 Bug Fixes", "hidden": false},
-              {"type": "perf", "section": "⚡ Performance Improvements", "hidden": false},
-              {"type": "refactor", "section": "♻️ Code Refactoring", "hidden": false},
-              {"type": "docs", "section": "📚 Documentation", "hidden": false},
-              {"type": "test", "section": "✅ Tests", "hidden": false},
-              {"type": "build", "section": "🔧 Build System", "hidden": false},
-              {"type": "ci", "section": "👷 CI/CD", "hidden": false},
-              {"type": "chore", "section": "🧹 Chores", "hidden": false}
-            ]
+        uses: googleapis/release-please-action@v4
 
       - name: Create Release PR
         if: steps.release.outputs.pr
@@ -52,4 +37,3 @@ jobs:
         run: |
           echo "Release created: ${{ steps.release.outputs.tag_name }}"
           echo "Release URL: ${{ steps.release.outputs.release_url }}"
-
