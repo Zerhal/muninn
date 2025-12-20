@@ -4,7 +4,7 @@ Core logic for Muninn - Audio Transcription Service.
 
 import os
 import time
-from typing import Optional, Tuple
+from typing import Any, List, Optional, Tuple
 
 from faster_whisper import WhisperModel
 
@@ -17,6 +17,8 @@ class MuninnEngine:
     def __init__(self) -> None:
         self._model: Optional[WhisperModel] = None
         self._model_name: Optional[str] = None
+        self._last_segments: List[Any] = []
+        self._last_info: Any = None
 
     def get_model(
         self, model_name: str = "base", device: str = "cpu", compute_type: str = "int8"
@@ -84,15 +86,21 @@ class MuninnEngine:
             # Build result
             transcription_parts = []
             full_text_parts = []
+            segment_list = []
 
             # We need to iterate over the generator to get results
             for segment in segments:
+                segment_list.append(segment)
                 if show_timestamps:
                     start = self.format_timestamp(segment.start)
                     end = self.format_timestamp(segment.end)
                     timestamp = f"[{start} → {end}]"
                     transcription_parts.append(f"{timestamp} {segment.text.strip()}")
                 full_text_parts.append(segment.text.strip())
+
+            # Store segments and info for export
+            self._last_segments = segment_list
+            self._last_info = info
 
             # Final text
             if show_timestamps:
@@ -121,4 +129,24 @@ class MuninnEngine:
             return transcription, infos, status_info
 
         except Exception as e:
+            self._last_segments = []
+            self._last_info = None
             return f"❌ Error: {str(e)}", "", ""
+
+    def get_last_segments(self) -> List[Any]:
+        """
+        Returns the segments from the last transcription.
+
+        Returns:
+            List of segment objects from the last transcription.
+        """
+        return self._last_segments
+
+    def get_last_info(self) -> Any:
+        """
+        Returns the info from the last transcription.
+
+        Returns:
+            Info object from the last transcription.
+        """
+        return self._last_info

@@ -5,6 +5,7 @@ User Interface for Muninn.
 import gradio as gr
 
 from .core import MuninnEngine
+from .export import Segment, export_transcription
 
 
 def create_interface(engine: MuninnEngine) -> gr.Blocks:
@@ -12,6 +13,40 @@ def create_interface(engine: MuninnEngine) -> gr.Blocks:
 
     def transcribe_wrapper(audio, model, lang, task, timestamps, device, compute):
         return engine.transcribe(audio, model, lang, task, timestamps, device, compute)
+
+    def export_wrapper(format_type: str, include_timestamps: bool = False) -> str:
+        """Wrapper function for exporting transcription."""
+        segments = engine.get_last_segments()
+        if not segments:
+            return (
+                "❌ No transcription available. "
+                "Please transcribe an audio file first."
+            )
+
+        # Convert segments to Segment objects
+        export_segments = [
+            Segment(segment.start, segment.end, segment.text) for segment in segments
+        ]
+
+        # Get metadata if available
+        info = engine.get_last_info()
+        metadata = None
+        if info:
+            metadata = {
+                "language": info.language,
+                "language_probability": info.language_probability,
+                "duration": info.duration,
+            }
+
+        try:
+            return export_transcription(
+                export_segments,
+                format_type,
+                include_timestamps=include_timestamps,
+                metadata=metadata,
+            )
+        except Exception as e:
+            return f"❌ Export error: {str(e)}"
 
     with gr.Blocks(title="Muninn - Audio Transcription") as app:
         gr.Markdown("""
@@ -115,6 +150,22 @@ def create_interface(engine: MuninnEngine) -> gr.Blocks:
 
                 info_output = gr.Markdown(label="Information")
 
+                gr.Markdown("### 💾 Export")
+
+                with gr.Row():
+                    export_srt_btn = gr.Button("📝 Export SRT", size="sm")
+                    export_vtt_btn = gr.Button("🌐 Export VTT", size="sm")
+                    export_txt_btn = gr.Button("📄 Export TXT", size="sm")
+                    export_json_btn = gr.Button("📊 Export JSON", size="sm")
+                    export_csv_btn = gr.Button("📈 Export CSV", size="sm")
+
+                export_output = gr.Textbox(
+                    label="Export Result",
+                    lines=10,
+                    max_lines=20,
+                    interactive=True,
+                )
+
         # Events
         transcribe_btn.click(
             fn=transcribe_wrapper,
@@ -128,6 +179,28 @@ def create_interface(engine: MuninnEngine) -> gr.Blocks:
                 compute_dropdown,
             ],
             outputs=[transcription_output, info_output, status_text],
+        )
+
+        # Export events
+        export_srt_btn.click(
+            fn=lambda: export_wrapper("srt"),
+            outputs=[export_output],
+        )
+        export_vtt_btn.click(
+            fn=lambda: export_wrapper("vtt"),
+            outputs=[export_output],
+        )
+        export_txt_btn.click(
+            fn=lambda: export_wrapper("txt", include_timestamps=False),
+            outputs=[export_output],
+        )
+        export_json_btn.click(
+            fn=lambda: export_wrapper("json"),
+            outputs=[export_output],
+        )
+        export_csv_btn.click(
+            fn=lambda: export_wrapper("csv"),
+            outputs=[export_output],
         )
 
         # Footer
