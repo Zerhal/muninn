@@ -25,6 +25,9 @@ jobs:
       - name: Run release-please
         id: release
         uses: googleapis/release-please-action@v4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
 
       - name: Create Release PR
         if: steps.release.outputs.pr
