@@ -1,0 +1,21 @@
+# Default owners for everything in the repo
+* @Zerhal
+
+# Core code
+/src/ @Zerhal
+
+# Documentation
+*.md @Zerhal
+/docs/ @Zerhal
+
+# GitHub workflows
+/.github/ @Zerhal
+
+# Tests
+/tests/ @Zerhal
+
+# Configuration files
+pyproject.toml @Zerhal
+requirements.txt @Zerhal
+Dockerfile @Zerhal
+

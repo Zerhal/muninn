@@ -7,6 +7,12 @@
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Privacy](https://img.shields.io/badge/privacy-100%25%20local-green)
+![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)
+![CI](https://img.shields.io/github/actions/workflow/status/Zerhal/muninn/ci.yml?label=CI)
+![GitHub Issues](https://img.shields.io/github/issues/Zerhal/muninn)
+![GitHub Pull Requests](https://img.shields.io/github/issues-pr/Zerhal/muninn)
+![GitHub Stars](https://img.shields.io/github/stars/Zerhal/muninn?style=social)
+![GitHub Forks](https://img.shields.io/github/forks/Zerhal/muninn?style=social)
 
 ## ✨ Features
 
@@ -68,6 +74,8 @@ uv run pytest
 ## 🤝 Contributing
 
 Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) for details on our code of conduct and the process for submitting pull requests.
+
+See [CONTRIBUTORS.md](CONTRIBUTORS.md) for a list of contributors.
 
 ## 📄 License
 
