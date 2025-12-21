@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0](https://github.com/Zerhal/muninn/compare/muninn-v1.1.1...muninn-v1.2.0) (2025-12-21)
+
+
+### ✨ Features
+
+* **api:** integrate FastAPI for audio transcription service ([#14](https://github.com/Zerhal/muninn/issues/14)) ([d3d47ee](https://github.com/Zerhal/muninn/commit/d3d47ee6dd71b546cac9b1341b44103527746fee))
+
 ## [1.1.1](https://github.com/Zerhal/muninn/compare/muninn-v1.1.0...muninn-v1.1.1) (2025-12-21)
 
 
