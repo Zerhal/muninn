@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1](https://github.com/Zerhal/muninn/compare/muninn-v1.1.0...muninn-v1.1.1) (2025-12-21)
+
+
+### 🧹 Chores
+
+* Bump version to 1.2.0 and update README with new features ([#12](https://github.com/Zerhal/muninn/issues/12)) ([0070bde](https://github.com/Zerhal/muninn/commit/0070bde8f626dcdeff89b8e957732af67488b93f))
+
 ## [1.1.0](https://github.com/Zerhal/muninn/compare/muninn-v1.0.0...muninn-v1.1.0) (2025-12-20)
 
 
