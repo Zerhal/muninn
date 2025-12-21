@@ -4,9 +4,19 @@ Core logic for Muninn - Audio Transcription Service.
 
 import os
 import time
-from typing import Optional, Tuple
+from dataclasses import dataclass
+from typing import Any, List, Optional, Tuple
 
 from faster_whisper import WhisperModel
+
+
+@dataclass
+class TranscriptionSegment:
+    """Lightweight segment storage for export."""
+
+    start: float
+    end: float
+    text: str
 
 
 class MuninnEngine:
@@ -17,6 +27,8 @@ class MuninnEngine:
     def __init__(self) -> None:
         self._model: Optional[WhisperModel] = None
         self._model_name: Optional[str] = None
+        self._last_segments: List[Any] = []
+        self._last_info: Any = None
 
     def get_model(
         self, model_name: str = "base", device: str = "cpu", compute_type: str = "int8"
@@ -71,41 +83,45 @@ class MuninnEngine:
 
             lang = None if language == "auto" else language
 
-            # Transcription
             segments, info = model.transcribe(
                 audio_path,
                 language=lang,
                 task=task,
-                beam_size=5,
+                beam_size=1,
+                best_of=1,
+                temperature=0,
                 vad_filter=True,
                 vad_parameters=dict(min_silence_duration_ms=500),
+                condition_on_previous_text=False,
             )
 
-            # Build result
-            transcription_parts = []
-            full_text_parts = []
+            segment_list = []
+            text_parts = []
 
-            # We need to iterate over the generator to get results
             for segment in segments:
+                segment_text = segment.text.strip()
+                segment_list.append(
+                    TranscriptionSegment(
+                        start=segment.start, end=segment.end, text=segment_text
+                    )
+                )
                 if show_timestamps:
-                    start = self.format_timestamp(segment.start)
-                    end = self.format_timestamp(segment.end)
-                    timestamp = f"[{start} → {end}]"
-                    transcription_parts.append(f"{timestamp} {segment.text.strip()}")
-                full_text_parts.append(segment.text.strip())
+                    start_str = self.format_timestamp(segment.start)
+                    end_str = self.format_timestamp(segment.end)
+                    text_parts.append(f"[{start_str} → {end_str}] {segment_text}")
+                else:
+                    text_parts.append(segment_text)
 
-            # Final text
-            if show_timestamps:
-                transcription = "\n".join(transcription_parts)
-            else:
-                transcription = " ".join(full_text_parts)
+            self._last_segments = segment_list
+            self._last_info = info
 
-            # Stats
+            transcription = (
+                "\n".join(text_parts) if show_timestamps else " ".join(text_parts)
+            )
+
             elapsed_time = time.time() - start_time
             audio_duration = info.duration
             rtf = elapsed_time / audio_duration if audio_duration > 0 else 0
-
-            # Detailed Info
             infos = f"""📊 **Transcription Statistics**
 
 🌍 **Detected Language**: {info.language} ({info.language_probability:.1%} confidence)
@@ -121,4 +137,24 @@ class MuninnEngine:
             return transcription, infos, status_info
 
         except Exception as e:
+            self._last_segments = []
+            self._last_info = None
             return f"❌ Error: {str(e)}", "", ""
+
+    def get_last_segments(self) -> List[TranscriptionSegment]:
+        """
+        Returns the segments from the last transcription.
+
+        Returns:
+            List of TranscriptionSegment objects from the last transcription.
+        """
+        return self._last_segments
+
+    def get_last_info(self) -> Any:
+        """
+        Returns the info from the last transcription.
+
+        Returns:
+            Info object from the last transcription.
+        """
+        return self._last_info

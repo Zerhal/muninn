@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from muninn.core import MuninnEngine
+from muninn.core import MuninnEngine, TranscriptionSegment
 
 
 @pytest.fixture
@@ -68,3 +68,11 @@ def test_transcribe_success(mock_whisper, mock_exists, engine):
     assert "Hello world" in text
     assert "099.0%" in info or "99.0%" in info  # Floating point formatting check
     assert "Transcribed" in status
+
+    # Test that segments are stored correctly
+    segments = engine.get_last_segments()
+    assert len(segments) == 1
+    assert isinstance(segments[0], TranscriptionSegment)
+    assert segments[0].start == 0.0
+    assert segments[0].end == 2.0
+    assert segments[0].text == "Hello world"
