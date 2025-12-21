@@ -7,18 +7,16 @@ from typing import Optional, Tuple
 
 import gradio as gr
 
-from .core import MuninnEngine, TranscriptionSegment
+from .core import MuninnEngine
 from .export import Segment, export_transcription
 
 
 def create_interface(engine: MuninnEngine) -> gr.Blocks:
     """Creates the Gradio interface for Muninn."""
 
-    # Cache for exported files to avoid recreating them
     _export_cache: dict[str, Tuple[str, str]] = {}
 
     def transcribe_wrapper(audio, model, lang, task, timestamps, device, compute):
-        # Clear export cache when new transcription starts
         _export_cache.clear()
         return engine.transcribe(audio, model, lang, task, timestamps, device, compute)
 
@@ -38,17 +36,13 @@ def create_interface(engine: MuninnEngine) -> gr.Blocks:
                 None,
             )
 
-        # Create cache key
         cache_key = f"{format_type}_{include_timestamps}"
 
-        # Check cache first
         if cache_key in _export_cache:
             return _export_cache[cache_key]
 
-        # Convert TranscriptionSegment to Segment objects (lightweight operation)
         export_segments = [Segment(seg.start, seg.end, seg.text) for seg in segments]
 
-        # Get metadata if available
         info = engine.get_last_info()
         metadata = None
         if info:
@@ -66,7 +60,6 @@ def create_interface(engine: MuninnEngine) -> gr.Blocks:
                 metadata=metadata,
             )
 
-            # Create temporary file with appropriate extension
             extension_map = {
                 "srt": ".srt",
                 "vtt": ".vtt",
@@ -76,7 +69,6 @@ def create_interface(engine: MuninnEngine) -> gr.Blocks:
             }
             extension = extension_map.get(format_type.lower(), ".txt")
 
-            # Create temporary file
             with tempfile.NamedTemporaryFile(
                 mode="w", suffix=extension, delete=False, encoding="utf-8"
             ) as tmp_file:
@@ -84,7 +76,6 @@ def create_interface(engine: MuninnEngine) -> gr.Blocks:
                 tmp_file_path = tmp_file.name
 
             result = (export_text, tmp_file_path)
-            # Cache the result
             _export_cache[cache_key] = result
             return result
 
@@ -102,8 +93,7 @@ def create_interface(engine: MuninnEngine) -> gr.Blocks:
         ✅ 100% Local (No API) | ✅ Private | ✅ 99+ Languages
         """)
 
-        with gr.Tabs() as tabs:
-            # Tab 1: Transcription
+        with gr.Tabs():
             with gr.Tab("🎤 Transcription"):
                 with gr.Row():
                     with gr.Column(scale=1):
@@ -201,7 +191,6 @@ def create_interface(engine: MuninnEngine) -> gr.Blocks:
 
                         info_output = gr.Markdown(label="Information")
 
-            # Tab 2: Export (lazy loaded - only when accessed)
             with gr.Tab("💾 Export"):
                 gr.Markdown(
                     """
@@ -231,7 +220,6 @@ def create_interface(engine: MuninnEngine) -> gr.Blocks:
                     visible=True,
                 )
 
-        # Events
         transcribe_btn.click(
             fn=transcribe_wrapper,
             inputs=[
@@ -246,7 +234,6 @@ def create_interface(engine: MuninnEngine) -> gr.Blocks:
             outputs=[transcription_output, info_output, status_text],
         )
 
-        # Export events
         export_srt_btn.click(
             fn=lambda: export_wrapper("srt"),
             outputs=[export_output, export_download],
@@ -268,7 +255,6 @@ def create_interface(engine: MuninnEngine) -> gr.Blocks:
             outputs=[export_output, export_download],
         )
 
-        # Footer
         gr.Markdown("""
         ---
         ### 💡 Tips

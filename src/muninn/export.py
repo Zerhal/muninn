@@ -49,7 +49,7 @@ def export_srt(segments: List[Segment]) -> str:
         srt_lines.append(f"{i}")
         srt_lines.append(f"{start_time} --> {end_time}")
         srt_lines.append(segment.text)
-        srt_lines.append("")  # Empty line between subtitles
+        srt_lines.append("")
 
     return "\n".join(srt_lines)
 
@@ -70,7 +70,7 @@ def export_vtt(segments: List[Segment]) -> str:
         end_time = format_timestamp_vtt(segment.end)
         vtt_lines.append(f"{start_time} --> {end_time}")
         vtt_lines.append(segment.text)
-        vtt_lines.append("")  # Empty line between subtitles
+        vtt_lines.append("")
 
     return "\n".join(vtt_lines)
 

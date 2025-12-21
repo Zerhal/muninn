@@ -83,33 +83,28 @@ class MuninnEngine:
 
             lang = None if language == "auto" else language
 
-            # Transcription - optimized settings for speed
             segments, info = model.transcribe(
                 audio_path,
                 language=lang,
                 task=task,
-                beam_size=1,  # Reduced from 5 for faster processing
-                best_of=1,  # Faster: only return best result
-                temperature=0,  # Deterministic output, faster
+                beam_size=1,
+                best_of=1,
+                temperature=0,
                 vad_filter=True,
                 vad_parameters=dict(min_silence_duration_ms=500),
-                condition_on_previous_text=False,  # Faster: don't condition on previous
+                condition_on_previous_text=False,
             )
 
-            # Build result - optimized for performance
             segment_list = []
             text_parts = []
 
-            # Single pass: collect segments and build text simultaneously
             for segment in segments:
                 segment_text = segment.text.strip()
-                # Store lightweight segment
                 segment_list.append(
                     TranscriptionSegment(
                         start=segment.start, end=segment.end, text=segment_text
                     )
                 )
-                # Build text part (with or without timestamps)
                 if show_timestamps:
                     start_str = self.format_timestamp(segment.start)
                     end_str = self.format_timestamp(segment.end)
@@ -117,21 +112,16 @@ class MuninnEngine:
                 else:
                     text_parts.append(segment_text)
 
-            # Store segments and info for export
             self._last_segments = segment_list
             self._last_info = info
 
-            # Final text - use join() for efficiency
             transcription = (
                 "\n".join(text_parts) if show_timestamps else " ".join(text_parts)
             )
 
-            # Stats
             elapsed_time = time.time() - start_time
             audio_duration = info.duration
             rtf = elapsed_time / audio_duration if audio_duration > 0 else 0
-
-            # Detailed Info
             infos = f"""📊 **Transcription Statistics**
 
 🌍 **Detected Language**: {info.language} ({info.language_probability:.1%} confidence)
