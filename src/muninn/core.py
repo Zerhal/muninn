@@ -4,9 +4,19 @@ Core logic for Muninn - Audio Transcription Service.
 
 import os
 import time
+from dataclasses import dataclass
 from typing import Any, List, Optional, Tuple
 
 from faster_whisper import WhisperModel
+
+
+@dataclass
+class TranscriptionSegment:
+    """Lightweight segment storage for export."""
+
+    start: float
+    end: float
+    text: str
 
 
 class MuninnEngine:
@@ -73,40 +83,48 @@ class MuninnEngine:
 
             lang = None if language == "auto" else language
 
-            # Transcription
+            # Transcription - optimized settings for speed
             segments, info = model.transcribe(
                 audio_path,
                 language=lang,
                 task=task,
-                beam_size=5,
+                beam_size=1,  # Reduced from 5 for faster processing
+                best_of=1,  # Faster: only return best result
+                temperature=0,  # Deterministic output, faster
                 vad_filter=True,
                 vad_parameters=dict(min_silence_duration_ms=500),
+                condition_on_previous_text=False,  # Faster: don't condition on previous
             )
 
-            # Build result
-            transcription_parts = []
-            full_text_parts = []
+            # Build result - optimized for performance
             segment_list = []
+            text_parts = []
 
-            # We need to iterate over the generator to get results
+            # Single pass: collect segments and build text simultaneously
             for segment in segments:
-                segment_list.append(segment)
+                segment_text = segment.text.strip()
+                # Store lightweight segment
+                segment_list.append(
+                    TranscriptionSegment(
+                        start=segment.start, end=segment.end, text=segment_text
+                    )
+                )
+                # Build text part (with or without timestamps)
                 if show_timestamps:
-                    start = self.format_timestamp(segment.start)
-                    end = self.format_timestamp(segment.end)
-                    timestamp = f"[{start} → {end}]"
-                    transcription_parts.append(f"{timestamp} {segment.text.strip()}")
-                full_text_parts.append(segment.text.strip())
+                    start_str = self.format_timestamp(segment.start)
+                    end_str = self.format_timestamp(segment.end)
+                    text_parts.append(f"[{start_str} → {end_str}] {segment_text}")
+                else:
+                    text_parts.append(segment_text)
 
             # Store segments and info for export
             self._last_segments = segment_list
             self._last_info = info
 
-            # Final text
-            if show_timestamps:
-                transcription = "\n".join(transcription_parts)
-            else:
-                transcription = " ".join(full_text_parts)
+            # Final text - use join() for efficiency
+            transcription = (
+                "\n".join(text_parts) if show_timestamps else " ".join(text_parts)
+            )
 
             # Stats
             elapsed_time = time.time() - start_time
@@ -133,12 +151,12 @@ class MuninnEngine:
             self._last_info = None
             return f"❌ Error: {str(e)}", "", ""
 
-    def get_last_segments(self) -> List[Any]:
+    def get_last_segments(self) -> List[TranscriptionSegment]:
         """
         Returns the segments from the last transcription.
 
         Returns:
-            List of segment objects from the last transcription.
+            List of TranscriptionSegment objects from the last transcription.
         """
         return self._last_segments
 

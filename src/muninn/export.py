@@ -189,4 +189,3 @@ def export_transcription(
             f"Unsupported format: {format_type}. "
             f"Supported formats: srt, vtt, txt, json, csv"
         )
-

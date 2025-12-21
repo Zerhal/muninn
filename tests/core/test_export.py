@@ -236,4 +236,3 @@ def test_export_empty_segments():
     csv_output = export_csv(segments)
     assert csv_output.startswith("Start (s),End (s),Duration (s),Text")
     assert csv_output.endswith(("\n", "\r\n"))
-
