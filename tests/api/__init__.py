@@ -1,0 +1,3 @@
+"""
+Tests for Muninn API.
+"""

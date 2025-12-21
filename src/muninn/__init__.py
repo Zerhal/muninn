@@ -7,4 +7,4 @@ from .ui import create_interface
 
 __all__ = ["MuninnEngine", "create_interface"]
 
-__version__ = "1.1.1"
+__version__ = "1.2.0"

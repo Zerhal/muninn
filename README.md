@@ -28,6 +28,8 @@
   - **JSON** - Structured format with metadata
   - **CSV** - Tabular format for analysis
 - **Fast Transcription**: Optimized pipeline with ~5x faster processing using optimized beam search and processing.
+- **REST API**: Full-featured FastAPI with Swagger documentation for integration with external services.
+- **Request Queue**: Built-in queue management to prevent resource exhaustion.
 
 ## 🚀 Installation & Usage
 
@@ -55,12 +57,34 @@ We use [uv](https://github.com/astral-sh/uv) for lightning-fast dependency manag
     ```
 
 3.  **Run Muninn**:
+    
+    **UI Mode (default)**:
     ```bash
-    uv run muninn
+    uv run muninn --ui
     ```
     Open your browser at `http://localhost:7860`.
+    
+    **API Mode**:
+    ```bash
+    uv run muninn --api
+    ```
+    API will be available at `http://localhost:8000`
+    - Swagger UI: `http://localhost:8000/docs`
+    - ReDoc: `http://localhost:8000/redoc`
+    
+    **Both UI and API**:
+    ```bash
+    uv run muninn --ui --api
+    ```
+    
+    **Custom ports**:
+    ```bash
+    uv run muninn --api --api-port 8000 --ui --ui-port 7860
+    ```
 
 ### Usage
+
+#### Web UI
 
 1. **Transcribe Audio**: Upload an audio file or record from microphone, select your preferred model and settings, then click "Transcribe".
 
@@ -69,6 +93,97 @@ We use [uv](https://github.com/astral-sh/uv) for lightning-fast dependency manag
    - **TXT**: For plain text editing
    - **JSON**: For programmatic access
    - **CSV**: For data analysis
+
+#### REST API
+
+Muninn provides a RESTful API for programmatic access. The API is fully documented with Swagger UI.
+
+**Transcribe Audio**:
+```bash
+curl -X POST "http://localhost:8000/api/v1/transcribe" \
+  -F "audio_file=@audio.wav" \
+  -F "model=base" \
+  -F "language=auto" \
+  -F "task=transcribe" \
+  -F "device=cpu" \
+  -F "compute_type=int8"
+```
+
+**Response**:
+```json
+{
+  "text": "Hello world. This is a test transcription.",
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 2.5,
+      "text": "Hello world."
+    },
+    {
+      "start": 2.5,
+      "end": 5.0,
+      "text": "This is a test transcription."
+    }
+  ],
+  "metadata": {
+    "language": "en",
+    "language_probability": 0.99,
+    "duration": 5.0,
+    "processing_time": 1.2,
+    "real_time_factor": 0.24,
+    "model": "base",
+    "device": "cpu",
+    "compute_type": "int8"
+  }
+}
+```
+
+**Python Example**:
+```python
+import requests
+
+# Transcribe audio
+with open("audio.wav", "rb") as f:
+    response = requests.post(
+        "http://localhost:8000/api/v1/transcribe",
+        files={"audio_file": f},
+        params={
+            "model": "base",
+            "language": "auto",
+            "task": "transcribe",
+        }
+    )
+
+result = response.json()
+print(result["text"])
+
+# Export to SRT
+export_response = requests.post(
+    "http://localhost:8000/api/v1/export",
+    json={
+        "segments": result["segments"],
+        "format": "srt"
+    }
+)
+
+print(export_response.json()["content"])
+```
+
+**Available Endpoints**:
+- `GET /api/v1/health` - Health check
+- `GET /api/v1/models` - List available models
+- `POST /api/v1/transcribe` - Transcribe audio file
+- `POST /api/v1/export` - Export transcription in various formats
+- `GET /docs` - Interactive API documentation (Swagger UI)
+- `GET /redoc` - Alternative API documentation (ReDoc)
+
+**API Features**:
+- ✅ Request queue management (prevents resource exhaustion)
+- ✅ Concurrent request handling with asyncio locks
+- ✅ Support for all audio formats (via FFmpeg)
+- ✅ File size limit: 500MB
+- ✅ Comprehensive error handling
+- ✅ Full OpenAPI/Swagger documentation
 
 ### Adding Dependencies
 
