@@ -85,8 +85,15 @@ Examples:
     if not args.ui and not args.api:
         args.ui = True
 
-    # Launch API in a separate thread if requested
-    if args.api:
+    # Launch API only (blocks until interrupted)
+    if args.api and not args.ui:
+        print(f"🦅 Starting Muninn API on {args.api_host}:{args.api_port}...")
+        print(f"📚 API Documentation: http://{args.api_host}:{args.api_port}/docs")
+        print(f"📖 ReDoc: http://{args.api_host}:{args.api_port}/redoc")
+        _launch_api(args.api_host, args.api_port)
+
+    # Launch both API and UI
+    elif args.api and args.ui:
         print(f"🦅 Starting Muninn API on {args.api_host}:{args.api_port}...")
         print(f"📚 API Documentation: http://{args.api_host}:{args.api_port}/docs")
         print(f"📖 ReDoc: http://{args.api_host}:{args.api_port}/redoc")
@@ -98,8 +105,18 @@ Examples:
         )
         api_thread.start()
 
-    # Launch UI (blocks until closed)
-    if args.ui:
+        print("🦅 Starting Muninn UI...")
+        engine = MuninnEngine()
+        app = create_interface(engine)
+        app.launch(
+            server_name=args.ui_host,
+            server_port=args.ui_port,
+            share=False,
+            show_error=True,
+        )
+
+    # Launch UI only (blocks until closed)
+    elif args.ui:
         print("🦅 Starting Muninn UI...")
         engine = MuninnEngine()
         app = create_interface(engine)
