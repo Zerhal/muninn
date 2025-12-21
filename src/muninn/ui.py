@@ -46,9 +46,7 @@ def create_interface(engine: MuninnEngine) -> gr.Blocks:
             return _export_cache[cache_key]
 
         # Convert TranscriptionSegment to Segment objects (lightweight operation)
-        export_segments = [
-            Segment(seg.start, seg.end, seg.text) for seg in segments
-        ]
+        export_segments = [Segment(seg.start, seg.end, seg.text) for seg in segments]
 
         # Get metadata if available
         info = engine.get_last_info()
