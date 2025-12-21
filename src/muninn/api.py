@@ -7,11 +7,12 @@ import os
 import tempfile
 import time
 from pathlib import Path
-from typing import Optional
+from typing import Literal, Optional, cast
 
 from fastapi import FastAPI, File, HTTPException, UploadFile, status
 from fastapi.responses import JSONResponse
 
+from . import __version__
 from .api_models import (
     ErrorResponse,
     ExportRequest,
@@ -30,7 +31,9 @@ from .export import Segment, export_transcription
 # Global engine instance (shared across requests)
 _engine: Optional[MuninnEngine] = None
 _engine_lock = asyncio.Lock()
-_transcription_queue = asyncio.Queue(maxsize=10)  # Limit concurrent transcriptions
+_transcription_queue: asyncio.Queue[None] = asyncio.Queue(
+    maxsize=10
+)  # Limit concurrent transcriptions
 
 
 def get_engine() -> MuninnEngine:
@@ -45,7 +48,7 @@ def get_engine() -> MuninnEngine:
 app = FastAPI(
     title="Muninn API",
     description="Local Audio Transcription Service powered by Faster-Whisper",
-    version="1.1.1",
+    version=__version__,
     docs_url="/docs",
     redoc_url="/redoc",
 )
@@ -54,8 +57,6 @@ app = FastAPI(
 @app.get("/api/v1/health", response_model=HealthResponse, tags=["Health"])
 async def health_check():
     """Health check endpoint."""
-    from . import __version__
-
     return HealthResponse(status="healthy", version=__version__)
 
 
@@ -245,12 +246,13 @@ async def transcribe_audio(
         )
 
     # Create request object
+    # Type casts are safe here because we validate the values above
     request = TranscriptionRequest(
         model=model,
         language=language,
-        task=task,
-        device=device,
-        compute_type=compute_type,
+        task=cast(Literal["transcribe", "translate"], task),
+        device=cast(Literal["cpu", "cuda"], device),
+        compute_type=cast(Literal["int8", "float16", "float32"], compute_type),
     )
 
     # Save uploaded file to temporary location

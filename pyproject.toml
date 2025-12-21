@@ -1,6 +1,6 @@
 [project]
 name = "muninn"
-version = "1.1.1"
+version = "1.2.0"
 description = "Muninn - Local Audio Transcription Service"
 readme = "README.md"
 requires-python = ">=3.10,<3.13"
@@ -31,7 +31,7 @@ dev = [
     "pytest-cov>=4.0.0",
     "mypy>=1.0.0",
     "types-requests",
-    "httpx>=0.24.0",  # For FastAPI TestClient
+    "httpx>=0.24.0",     # For FastAPI TestClient
 ]
 
 [project.scripts]
