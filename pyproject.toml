@@ -17,7 +17,7 @@ classifiers = [
 dependencies = [
     "faster-whisper>=1.0.0",
     "gradio>=4.0.0",
-    "fastapi>=0.104.0",
+    "fastapi>=0.135.3",
     "uvicorn[standard]>=0.24.0",
     "python-multipart>=0.0.6",
 ]
