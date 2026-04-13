@@ -15,7 +15,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
 ]
 dependencies = [
-    "faster-whisper>=1.0.0",
+    "faster-whisper>=1.2.1",
     "gradio>=4.0.0",
     "fastapi>=0.104.0",
     "uvicorn[standard]>=0.24.0",
